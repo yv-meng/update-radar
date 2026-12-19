@@ -1,0 +1,181 @@
+[zh-cn]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar：扫描已安装应用的镜像版本并与镜像仓库对比，发现可用更新；支持自定义扫描根与 Notify Hub 通知转发。"
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[zh-hk]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar：扫描已安装应用的镜像版本并与镜像仓库对比，发现可用更新；支持自定义扫描根与 Notify Hub 通知转发。"
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[en-us]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[fr-fr]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[de-de]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[it-it]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[es-es]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[hu-hu]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[ja-jp]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar：扫描已安装应用的镜像版本并与镜像仓库对比，发现可用更新；支持自定义扫描根与 Notify Hub 通知转发。"
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[ko-kr]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar：扫描已安装应用的镜像版本并与镜像仓库对比，发现可用更新；支持自定义扫描根与 Notify Hub 通知转发。"
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[pl-pl]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[ru-ru]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[tr-tr]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[pt-pt]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[cs-cz]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[da-dk]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[nl-nl]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[nb-no]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[sv-se]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[el-gr]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[ro-ro]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[th-th]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[vi-vn]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[id-id]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[ar-sa]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+
+[he-il]
+name = "Update Radar"
+auth = "Awa"
+descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
+release_note = "1. Initial release."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"

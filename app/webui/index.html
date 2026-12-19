@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Update Radar</title>
+<style>
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans SC",sans-serif; background:#0f172a; color:#e2e8f0; }
+  header { padding:18px 22px; background:#111c33; border-bottom:1px solid #1f2f4d; display:flex; justify-content:space-between; align-items:center; }
+  header h1 { margin:0; font-size:18px; }
+  .badge { font-size:12px; padding:4px 10px; border-radius:999px; background:#17351f; color:#7ee2a8; }
+  main { padding:22px; display:grid; gap:18px; max-width:1200px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; }
+  .card { background:#111c33; border:1px solid #1f2f4d; border-radius:12px; padding:16px; }
+  .card h2 { margin:0 0 10px; font-size:13px; color:#93a7c4; letter-spacing:.04em; text-transform:uppercase; }
+  .stat { font-size:26px; font-weight:700; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { text-align:left; padding:8px 6px; border-bottom:1px solid #1f2f4d; vertical-align:top; }
+  th { color:#93a7c4; } .muted { color:#64748b; }
+  button { font:inherit; border-radius:8px; border:1px solid #1d4ed8; background:#1d4ed8; color:#fff; padding:8px 12px; cursor:pointer; }
+  button.secondary { background:transparent; border-color:#2a3b5c; color:#93a7c4; }
+  input { font:inherit; background:#0b1526; color:#e2e8f0; border:1px solid #2a3b5c; border-radius:8px; padding:8px 10px; }
+</style>
+</head>
+<body>
+<header><h1>Update Radar</h1><span class="badge" id="badge">就绪</span></header>
+<main>
+  <section class="grid">
+    <div class="card"><h2>已扫描应用</h2><div class="stat" id="apps">-</div></div>
+    <div class="card"><h2>镜像数</h2><div class="stat" id="images">-</div></div>
+    <div class="card"><h2>可用更新</h2><div class="stat" id="updates">-</div></div>
+    <div class="card"><h2>跳过根目录</h2><div class="stat" id="skipped">-</div></div>
+  </section>
+  <section class="card">
+    <h2>操作</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button id="scan">扫描应用镜像</button>
+      <button id="check">检查更新（registry）</button>
+      <button class="secondary" id="audit-btn">查看审计</button>
+      <span class="muted" id="meta"></span>
+    </div>
+  </section>
+  <section class="card">
+    <h2>扫描到的应用与镜像</h2>
+    <table><thead><tr><th>应用</th><th>类型</th><th>版本</th><th>镜像</th><th>根目录</th></tr></thead><tbody id="apps-body"></tbody></table>
+  </section>
+  <section class="card">
+    <h2>可用更新</h2>
+    <table><thead><tr><th>应用</th><th>Registry</th><th>Repo</th><th>当前 tag</th><th>建议 tag</th></tr></thead><tbody id="updates-body"></tbody></table>
+  </section>
+  <section class="card">
+    <h2>自定义扫描根（可选，逗号分隔）</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <input id="roots" style="min-width:420px" placeholder="/Volume1/@apps/DockerEngine/application">
+      <button class="secondary" id="save-roots">保存</button>
+      <span class="muted" id="roots-msg"></span>
+    </div>
+  </section>
+</main>
+<script>
+const APP = "update-radar";
+const badge = document.getElementById("badge");
+function setBadge(t, ok=true){ badge.textContent = t; badge.style.background = ok ? "#17351f" : "#3b1a1a"; badge.style.color = ok ? "#7ee2a8" : "#fca5a5"; }
+async function api(path, opts){ const r = await fetch(path, opts); if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); }
+async function doScan(){
+  setBadge("扫描中...");
+  try {
+    const d = await api("/api/scan");
+    document.getElementById("apps").textContent = d.summary.apps;
+    document.getElementById("images").textContent = d.summary.images;
+    document.getElementById("skipped").textContent = (d.skipped_roots || []).length;
+    document.getElementById("meta").textContent = "扫描时间 " + d.generated_at;
+    const tb = document.getElementById("apps-body"); tb.innerHTML = "";
+    for (const a of d.apps) {
+      for (const img of (a.images.length ? a.images : [null])) {
+        const tr = document.createElement("tr");
+        const im = img ? (img.repo + (img.tag ? ":" + img.tag : "")) : "-";
+        tr.innerHTML = `<td>${a.app_id}</td><td>${a.type}</td><td>${a.version || "-"}</td><td>${im}</td><td class="muted">${a.root}</td>`;
+        tb.appendChild(tr);
+      }
+    }
+    setBadge("就绪");
+  } catch (e) { setBadge("错误", false); document.getElementById("meta").textContent = String(e); }
+}
+async function doCheck(){
+  setBadge("检查更新中...");
+  try {
+    const d = await api("/api/updates");
+    document.getElementById("apps").textContent = d.summary.apps;
+    document.getElementById("images").textContent = d.summary.images;
+    document.getElementById("updates").textContent = d.summary.updates;
+    document.getElementById("skipped").textContent = d.summary.skipped_roots;
+    document.getElementById("meta").textContent = "检查时间 " + d.generated_at;
+    const tb = document.getElementById("updates-body"); tb.innerHTML = "";
+    for (const u of d.updates) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${u.app_id}</td><td>${u.registry}</td><td>${u.repo}</td><td>${u.current_tag || "-"}</td><td>${u.suggested_tag}</td>`;
+      tb.appendChild(tr);
+    }
+    setBadge("就绪");
+  } catch (e) { setBadge("错误", false); document.getElementById("meta").textContent = String(e); }
+}
+async function doAudit(){
+  try {
+    const rows = await api("/api/audit?limit=20");
+    document.getElementById("meta").textContent = "审计记录 " + rows.length + " 条";
+  } catch (e) {}
+}
+async function loadConfig(){
+  try { const c = await api("/api/config"); document.getElementById("roots").value = (c.roots || []).join(","); } catch(e){}
+}
+async function saveRoots(){
+  const roots = document.getElementById("roots").value.split(",").map(s => s.trim()).filter(Boolean);
+  try {
+    await api("/api/config", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({roots})});
+    document.getElementById("roots-msg").textContent = "已保存";
+  } catch(e) { document.getElementById("roots-msg").textContent = "保存失败"; }
+}
+document.getElementById("scan").onclick = doScan;
+document.getElementById("check").onclick = doCheck;
+document.getElementById("audit-btn").onclick = doAudit;
+document.getElementById("save-roots").onclick = saveRoots;
+loadConfig(); doScan();
+</script>
+</body>
+</html>

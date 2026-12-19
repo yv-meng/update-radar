@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+APP_ID=update-radar
+case "$1" in
+  remove|deconfigure)
+    pkill -u "$APP_ID" 2>/dev/null || true
+    sleep 1
+    if command -v systemctl >/dev/null 2>&1; then
+      systemctl stop "$APP_ID.service" 2>/dev/null || true
+      systemctl disable "$APP_ID.service" 2>/dev/null || true
+    fi
+    ;;
+  upgrade|failed-upgrade)
+    ;;
+  *) ;;
+esac
+exit 0

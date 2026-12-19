@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+APP_ID=update-radar
+if [ "$1" = "purge" ]; then
+  rm -rf "/usr/local/$APP_ID" 2>/dev/null || true
+  rm -f "/var/api/$APP_ID.sock" 2>/dev/null || true
+fi
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl daemon-reload 2>/dev/null || true
+fi
+exit 0

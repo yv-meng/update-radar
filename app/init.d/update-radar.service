@@ -1,0 +1,22 @@
+[Unit]
+Description=Update Radar - installed app image update finder
+After=network.target
+
+[Service]
+Type=simple
+User=update-radar
+Group=update-radar
+ExecStart=/usr/local/update-radar/bin/update-radar
+Environment=DATA_DIR=/usr/local/update-radar/data
+MemoryMax=256M
+CPUQuota=50%
+LimitNOFILE=65536
+LimitNPROC=128
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/usr/local/update-radar/data /usr/local/update-radar/logs /var/api -/tmp/api
+PrivateDevices=true
+
+[Install]
+WantedBy=multi-user.target
