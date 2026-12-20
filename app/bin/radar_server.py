@@ -5,7 +5,9 @@ import json
 import os
 import re
 import socketserver
+import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler
@@ -18,8 +20,14 @@ AUTH_DISABLED = os.environ.get("AUTH_DISABLED") == "1"
 DEFAULT_ROOTS = [p.strip() for p in (os.environ.get("UPDATE_RADAR_ROOTS") or "/usr/local,/Volume1/@apps/DockerEngine/application,/Volume2/@apps/DockerEngine/application").split(",") if p.strip()]
 CONFIG_PATH = DATA_DIR / "config.json"
 CACHE_PATH = DATA_DIR / "registry_cache.json"
+HISTORY_PATH = DATA_DIR / "history.json"
 AUDIT_PATH = DATA_DIR / "audit.log"
 CACHE_TTL = 6 * 3600
+MAX_HISTORY = 300
+SCHEDULER_FAST = os.environ.get("UPDATE_RADAR_SCHEDULE_FAST") == "1"
+SCHEDULER_TICK = 0.5 if SCHEDULER_FAST else 5.0
+MIN_INTERVAL_MINUTES = 0.05 if SCHEDULER_FAST else 1.0
+LOCK = threading.RLock()
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -42,18 +50,35 @@ def read_json(path: Path):
 
 
 def load_config() -> dict:
-    cfg = {"roots": [], "notify_url": "", "webhook_token": ""}
+    cfg = {"roots": [], "notify_url": "", "webhook_token": "", "auto_check_minutes": 0}
     stored = read_json(CONFIG_PATH)
     if isinstance(stored, dict):
         cfg.update({k: stored.get(k) for k in cfg if k in stored})
     if not isinstance(cfg.get("roots"), list):
         cfg["roots"] = []
+    try:
+        raw = float(cfg.get("auto_check_minutes") or 0)
+    except (TypeError, ValueError):
+        raw = 0.0
+    cfg["auto_check_minutes"] = 0 if raw <= 0 else round(min(1440.0, max(MIN_INTERVAL_MINUTES, raw)), 3)
     return cfg
 
 
 def save_config(cfg: dict) -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     CONFIG_PATH.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def load_history() -> list:
+    data = read_json(HISTORY_PATH)
+    return data if isinstance(data, list) else []
+
+
+def save_history(items: list) -> None:
+    try:
+        HISTORY_PATH.write_text(json.dumps(items[-MAX_HISTORY:], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    except OSError:
+        pass
 
 
 def load_cache() -> dict:
@@ -253,49 +278,129 @@ def check_image(img: dict, cache: dict) -> dict:
     return result
 
 
-def check_updates() -> dict:
-    report = scan_all()
-    cache = load_cache()
-    updates = []
-    checked = 0
-    for app in report["apps"]:
-        for img in app["images"]:
-            if not isinstance(img, dict):
-                continue
-            checked += 1
-            res = check_image(img, cache)
-            if res["update_available"]:
-                updates.append({
-                    "app_id": app["app_id"], "repo": res["repo"], "registry": res["registry"],
-                    "current_tag": res["current_tag"], "suggested_tag": res["suggested_tag"],
-                    "pinned_digest": res["pinned_digest"], "error": res["error"],
-                })
-    save_cache(cache)
+def _post_notify(cfg: dict, payload: dict) -> tuple:
+    headers = {"Content-Type": "application/json"}
+    if cfg.get("webhook_token"):
+        headers["X-Webhook-Token"] = str(cfg["webhook_token"])
+    try:
+        req = urllib.request.Request(str(cfg["notify_url"]), data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers=headers, method="POST")
+        with OPENER.open(req, timeout=4) as resp:
+            return True, getattr(resp, "status", 200)
+    except urllib.error.HTTPError as exc:
+        return False, exc.code
+    except Exception:  # noqa: BLE001
+        return False, None
+
+
+def check_updates(trigger: str = "api") -> dict:
+    with LOCK:
+        report = scan_all()
+        cache = load_cache()
+        updates = []
+        checked = 0
+        for app in report["apps"]:
+            for img in app["images"]:
+                if not isinstance(img, dict):
+                    continue
+                checked += 1
+                res = check_image(img, cache)
+                if res["update_available"]:
+                    updates.append({
+                        "app_id": app["app_id"], "repo": res["repo"], "registry": res["registry"],
+                        "current_tag": res["current_tag"], "suggested_tag": res["suggested_tag"],
+                        "pinned_digest": res["pinned_digest"], "error": res["error"],
+                    })
+        save_cache(cache)
+        ts = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+        history = load_history()
+        by_key = {}
+        for h in history:
+            if isinstance(h, dict):
+                by_key[(h.get("app_id"), h.get("repo"), h.get("suggested_tag"))] = h
+        new_updates = []
+        for u in updates:
+            key = (u["app_id"], u["repo"], u["suggested_tag"])
+            h = by_key.get(key)
+            if h is None:
+                h = {
+                    "app_id": u["app_id"], "repo": u["repo"], "registry": u["registry"],
+                    "current_tag": u["current_tag"], "suggested_tag": u["suggested_tag"],
+                    "first_seen": ts, "last_seen": ts, "notified": False, "notified_at": "", "notify_attempts": 0,
+                }
+                history.append(h)
+                by_key[key] = h
+                u["new"] = True
+                new_updates.append(u)
+            else:
+                h["last_seen"] = ts
+                u["new"] = False
+        history = history[-MAX_HISTORY:]
+        cfg = load_config()
+        notify_sent = 0
+        if cfg.get("notify_url") and new_updates:
+            for item in new_updates[:20]:
+                payload = {
+                    "source": "update-radar", "event": "update-available", "severity": "medium",
+                    "title": f"Update available: {item['repo']} {item['suggested_tag']}",
+                    "body": f"{item['app_id']}: {item['current_tag'] or 'latest'} -> {item['suggested_tag']}",
+                    "project": item["app_id"],
+                }
+                ok, _status = _post_notify(cfg, payload)
+                h = by_key.get((item["app_id"], item["repo"], item["suggested_tag"]))
+                if h is not None:
+                    h["notify_attempts"] = int(h.get("notify_attempts") or 0) + 1
+                    if ok:
+                        h["notified"] = True
+                        h["notified_at"] = ts
+                        notify_sent += 1
+        save_history(history)
+        return {
+            "generated_at": ts,
+            "summary": {
+                "apps": report["summary"]["apps"], "images": report["summary"]["images"], "checked": checked,
+                "updates": len(updates), "new_updates": len(new_updates), "skipped_roots": len(report["skipped_roots"]),
+                "notified": notify_sent, "history": len(history), "trigger": trigger,
+            },
+            "updates": updates,
+        }
+
+
+def notify_digest() -> dict:
+    report = check_updates("digest")
+    updates = report.get("updates") or []
     cfg = load_config()
-    notify_sent = 0
-    if cfg.get("notify_url") and updates:
-        headers = {"Content-Type": "application/json"}
-        if cfg.get("webhook_token"):
-            headers["X-Webhook-Token"] = str(cfg["webhook_token"])
-        for item in updates[:20]:
-            payload = {
-                "source": "update-radar", "event": "update-available", "severity": "medium",
-                "title": f"Update available: {item['repo']} {item['suggested_tag']}",
-                "body": f"{item['app_id']}: {item['current_tag'] or 'latest'} -> {item['suggested_tag']}",
-                "project": item["app_id"],
-            }
-            try:
-                req = urllib.request.Request(str(cfg["notify_url"]), data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
-                OPENER.open(req, timeout=4).read()
-                notify_sent += 1
-            except Exception:  # noqa: BLE001
-                pass
-    return {
-        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-        "summary": {"apps": report["summary"]["apps"], "images": report["summary"]["images"], "checked": checked,
-                    "updates": len(updates), "skipped_roots": len(report["skipped_roots"]), "notified": notify_sent},
-        "updates": updates,
+    ts = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+    if not updates:
+        return {"ok": True, "notified": False, "reason": "no_updates", "updates": 0}
+    if not cfg.get("notify_url"):
+        return {"ok": True, "notified": False, "reason": "notify_url_not_configured", "updates": len(updates)}
+    lines = [f"{u['app_id']}: {u['repo']} {u['current_tag'] or 'latest'} -> {u['suggested_tag']}" for u in updates[:30]]
+    payload = {
+        "source": "update-radar", "event": "update-digest", "severity": "low",
+        "title": f"Update Radar: {len(updates)} updates available",
+        "body": "\n".join(lines), "project": "update-radar",
     }
+    ok, status = _post_notify(cfg, payload)
+    audit({"ts": ts, "kind": "digest", "ok": ok, "updates": len(updates), "status": status})
+    return {"ok": ok, "notified": bool(ok), "updates": len(updates), "status": status}
+
+
+def scheduler_loop(stop_event: threading.Event) -> None:
+    last = time.time()
+    while not stop_event.wait(SCHEDULER_TICK):
+        try:
+            cfg = load_config()
+            minutes = float(cfg.get("auto_check_minutes") or 0)
+            if minutes <= 0:
+                continue
+            if time.time() - last < max(MIN_INTERVAL_MINUTES, minutes) * 60:
+                continue
+            last = time.time()
+            report = check_updates("auto")
+            audit({"ts": report["generated_at"], "kind": "auto_check", "updates": report["summary"]["updates"],
+                   "new_updates": report["summary"]["new_updates"], "notified": report["summary"]["notified"]})
+        except Exception:  # noqa: BLE001
+            continue
 
 
 def to_markdown(updates_report: dict) -> str:
@@ -308,7 +413,7 @@ def to_markdown(updates_report: dict) -> str:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "UpdateRadar/1.0"
+    server_version = "UpdateRadar/1.0.1"
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt, *args):  # noqa: A003
@@ -366,6 +471,15 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, to_markdown(report), "text/markdown; charset=utf-8")
         elif path.endswith("/api/config"):
             self._send(200, load_config())
+        elif path.endswith("/api/history"):
+            query = urllib.parse.parse_qs(parsed.query)
+            try:
+                limit = min(500, max(1, int((query.get("limit") or ["100"])[0])))
+            except ValueError:
+                limit = 100
+            items = [h for h in load_history() if isinstance(h, dict)]
+            items.sort(key=lambda h: str(h.get("last_seen") or h.get("first_seen") or ""), reverse=True)
+            self._send(200, {"entries": items[:limit], "total": len(items)})
         elif path.endswith("/api/audit"):
             query = urllib.parse.parse_qs(parsed.query)
             try:
@@ -406,9 +520,23 @@ class Handler(BaseHTTPRequestHandler):
                 cfg["notify_url"] = str(payload.get("notify_url") or "")[:300]
             if "webhook_token" in payload:
                 cfg["webhook_token"] = str(payload.get("webhook_token") or "")[:120]
+            if "auto_check_minutes" in payload:
+                try:
+                    raw = float(payload.get("auto_check_minutes") or 0)
+                    cfg["auto_check_minutes"] = 0 if raw <= 0 else round(min(1440.0, max(MIN_INTERVAL_MINUTES, raw)), 3)
+                except (TypeError, ValueError):
+                    pass
             save_config(cfg)
-            audit({"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "kind": "config"})
+            audit({"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "kind": "config", "auto_check_minutes": cfg.get("auto_check_minutes")})
             self._send(200, {"ok": True, "config": cfg})
+        elif path.endswith("/api/notify"):
+            length = int(self.headers.get("Content-Length") or 0)
+            if length:
+                try:
+                    self.rfile.read(length)
+                except OSError:
+                    pass
+            self._send(200, notify_digest())
         else:
             self._send(404, {"error": "not found"})
 
@@ -431,11 +559,14 @@ def main() -> int:
     except OSError:
         pass
     print(f"{APP_ID} listening on {SOCKET_PATH}", flush=True)
+    stop_event = threading.Event()
+    threading.Thread(target=scheduler_loop, args=(stop_event,), daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
+        stop_event.set()
         server.server_close()
         try:
             os.unlink(SOCKET_PATH)

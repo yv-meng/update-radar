@@ -36,6 +36,7 @@
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
       <button id="scan">扫描应用镜像</button>
       <button id="check">检查更新（registry）</button>
+      <button class="secondary" id="digest">发送摘要到 Notify Hub</button>
       <button class="secondary" id="audit-btn">查看审计</button>
       <span class="muted" id="meta"></span>
     </div>
@@ -49,10 +50,19 @@
     <table><thead><tr><th>应用</th><th>Registry</th><th>Repo</th><th>当前 tag</th><th>建议 tag</th></tr></thead><tbody id="updates-body"></tbody></table>
   </section>
   <section class="card">
-    <h2>自定义扫描根（可选，逗号分隔）</h2>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <input id="roots" style="min-width:420px" placeholder="/Volume1/@apps/DockerEngine/application">
-      <button class="secondary" id="save-roots">保存</button>
+    <h2>发现历史</h2>
+    <table><thead><tr><th>应用</th><th>Repo</th><th>当前 tag</th><th>建议 tag</th><th>首次发现</th><th>最近发现</th><th>已通知</th></tr></thead><tbody id="history-body"></tbody></table>
+  </section>
+  <section class="card">
+    <h2>配置</h2>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+      <label class="muted">自定义扫描根（逗号分隔）<br><input id="roots" style="min-width:300px" placeholder="/Volume1/@apps/DockerEngine/application"></label>
+      <label class="muted">Notify URL<br><input id="notify_url" style="min-width:300px" placeholder="http://127.0.0.1:18500/api/webhook/update-radar"></label>
+      <label class="muted">Webhook Token<br><input id="webhook_token"></label>
+      <label class="muted">自动检查（分钟，0=关）<br><input id="auto_check_minutes" type="number" min="0" max="1440" style="width:120px"></label>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:10px">
+      <button class="secondary" id="save-roots">保存配置</button>
       <span class="muted" id="roots-msg"></span>
     </div>
   </section>
@@ -106,21 +116,51 @@ async function doAudit(){
     document.getElementById("meta").textContent = "审计记录 " + rows.length + " 条";
   } catch (e) {}
 }
+async function doHistory(){
+  try {
+    const d = await api("/api/history?limit=100");
+    const tb = document.getElementById("history-body"); tb.innerHTML = "";
+    for (const h of d.entries || []) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${h.app_id}</td><td>${h.repo}</td><td>${h.current_tag || "-"}</td><td>${h.suggested_tag}</td>` +
+        `<td class="muted">${h.first_seen || ""}</td><td class="muted">${h.last_seen || ""}</td><td>${h.notified ? "是" : "否"}</td>`;
+      tb.appendChild(tr);
+    }
+  } catch (e) {}
+}
 async function loadConfig(){
-  try { const c = await api("/api/config"); document.getElementById("roots").value = (c.roots || []).join(","); } catch(e){}
+  try {
+    const c = await api("/api/config");
+    document.getElementById("roots").value = (c.roots || []).join(",");
+    document.getElementById("notify_url").value = c.notify_url || "";
+    document.getElementById("webhook_token").value = c.webhook_token || "";
+    document.getElementById("auto_check_minutes").value = c.auto_check_minutes || 0;
+  } catch(e){}
 }
 async function saveRoots(){
-  const roots = document.getElementById("roots").value.split(",").map(s => s.trim()).filter(Boolean);
+  const body = {
+    roots: document.getElementById("roots").value.split(",").map(s => s.trim()).filter(Boolean),
+    notify_url: document.getElementById("notify_url").value.trim(),
+    webhook_token: document.getElementById("webhook_token").value.trim(),
+    auto_check_minutes: Number(document.getElementById("auto_check_minutes").value) || 0
+  };
   try {
-    await api("/api/config", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({roots})});
+    await api("/api/config", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
     document.getElementById("roots-msg").textContent = "已保存";
   } catch(e) { document.getElementById("roots-msg").textContent = "保存失败"; }
 }
+async function doDigest(){
+  try {
+    const r = await api("/api/notify", {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"});
+    document.getElementById("meta").textContent = r.notified ? `已发送摘要（${r.updates} 个更新）` : `未发送：${r.reason || r.status || ""}`;
+  } catch(e) { document.getElementById("meta").textContent = "发送失败：" + e; }
+}
 document.getElementById("scan").onclick = doScan;
-document.getElementById("check").onclick = doCheck;
+document.getElementById("check").onclick = async () => { await doCheck(); doHistory(); };
 document.getElementById("audit-btn").onclick = doAudit;
+document.getElementById("digest").onclick = doDigest;
 document.getElementById("save-roots").onclick = saveRoots;
-loadConfig(); doScan();
+loadConfig(); doScan(); doHistory();
 </script>
 </body>
 </html>
