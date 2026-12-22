@@ -1,5 +1,12 @@
 #!/bin/sh
 set -e
+# D18: platform clean install does not provision the service group/user; create them here
+if ! getent group update-radar >/dev/null 2>&1; then
+  groupadd --system update-radar 2>/dev/null || true
+fi
+if ! id -u update-radar >/dev/null 2>&1; then
+  useradd --system --gid update-radar --home-dir /usr/local/update-radar --shell /usr/sbin/nologin update-radar 2>/dev/null || true
+fi
 APP_ID=update-radar
 APP_DIR=/usr/local/$APP_ID
 mkdir -p "$APP_DIR/data" "$APP_DIR/logs" /var/api 2>/dev/null || true

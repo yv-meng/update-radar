@@ -2,180 +2,155 @@
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar：扫描已安装应用的镜像版本并与镜像仓库对比，发现可用更新；支持自定义扫描根与 Notify Hub 通知转发。"
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [zh-hk]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar：扫描已安装应用的镜像版本并与镜像仓库对比，发现可用更新；支持自定义扫描根与 Notify Hub 通知转发。"
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [en-us]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [fr-fr]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [de-de]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [it-it]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [es-es]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [hu-hu]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [ja-jp]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar：扫描已安装应用的镜像版本并与镜像仓库对比，发现可用更新；支持自定义扫描根与 Notify Hub 通知转发。"
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [ko-kr]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar：扫描已安装应用的镜像版本并与镜像仓库对比，发现可用更新；支持自定义扫描根与 Notify Hub 通知转发。"
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [pl-pl]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [ru-ru]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [tr-tr]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [pt-pt]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [cs-cz]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [da-dk]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [nl-nl]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [nb-no]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [sv-se]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [el-gr]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [ro-ro]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [th-th]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [vi-vn]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [id-id]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [ar-sa]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
-
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"
 [he-il]
 name = "Update Radar"
 auth = "Awa"
 descript = "Update Radar: scans installed applications' images and compares with registries to find available updates; supports custom scan roots and Notify Hub forwarding."
-release_note = "1. Initial release."
-important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。"
+release_note = "Rectified per review comments: create service group and user in postinst so the service starts on a clean install."
+important = "读取已安装应用需要可读权限；可在页面配置自定义扫描根。 Privacy Policy: https://github.com/yv-meng/tos-privacy"

@@ -1,3 +1,6 @@
+## 1.0.2
+- Rectified per review comments: create service group and user in postinst so the service starts on a clean install.
+
 # Update Radar CHANGELOG
 
 ## 1.0.1 (2026-12-20)
